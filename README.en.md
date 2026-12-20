@@ -2,7 +2,7 @@
 
 # 🎹 osu!mania Beatmap Diffusion Generator
 
-**Give it a song, and a diffusion model generates osu!mania 4K beatmaps you can play on a PC or a phone**
+**A beatmap is an image: a diffusion model "paints" playable osu!mania 4K beatmaps from music**
 
 [繁體中文](README.md) | [日本語](README.ja.md) | **English**
 
@@ -19,9 +19,11 @@ Author: HibikiDad (114061537), National Tsing Hua University, Taiwan
 
 ## 📖 Overview
 
-This project treats a rhythm game beatmap as an image and generates it the way image models do. The model starts from pure noise, removes the noise step by step while listening to the music, and ends with a playable osu!mania 4K (four-key) beatmap.
+At its core, this project is about **generating images with a diffusion model**. It treats a rhythm game beatmap as an image and generates it the way image models do. The model starts from pure noise, removes the noise step by step while listening to the music, and ends with a playable osu!mania 4K (four-key) beatmap.
 
-It improves on [osu-mania-beatmap-generator](https://github.com/HibikiDad/osu-mania-beatmap-generator), the final project of TEAM 20 in the Music Information Retrieval (MIR) course at National Tsing Hua University, Taiwan. Both versions use MERT music features and a conditional diffusion U-Net. This version has a redesigned and retrained model, and comes as a desktop app and a phone app that need no programming to use.
+So that you can play the generated "image" right away, the project also comes with its own [player](#-the-player) for PC and Android phones. The output is a standard `.osz` file, so you can import it straight into [osu!](https://osu.ppy.sh/) as well.
+
+The project improves on [osu-mania-beatmap-generator](https://github.com/HibikiDad/osu-mania-beatmap-generator), the final project of TEAM 20 in the Music Information Retrieval (MIR) course at National Tsing Hua University, Taiwan. Both versions use MERT music features and a conditional diffusion U-Net. This version has a redesigned and retrained model, and comes as a desktop app and a phone app that need no programming to use.
 
 ---
 
@@ -149,6 +151,38 @@ Generation uses windows of 384 rows (32 beats) and moves forward 192 rows at a t
 
 ---
 
+## 🎮 The Player
+
+The model produces an image, but the only way to tell whether it is a good beatmap is to play it along with the music. The project therefore includes a rhythm game built from scratch, and the beatmaps also work in osu! itself:
+
+| Where | Controls | How to start |
+|---|---|---|
+| **Desktop app** | `D` `F` `J` `K` on the keyboard | Generated beatmaps appear in the song list under "Play". Pick a difficulty to start |
+| **Android app** | Four vertical lanes with multi-touch | Send the `.osz` file to your phone and import it in the app |
+| **osu!** | osu!mania 4K | Open the `.osz` file with osu! |
+
+<img src="docs/images/phone-play.png" width="240" align="right" alt="Playing on a phone">
+
+The desktop and phone apps share the same player:
+
+- **Judgment**: Perfect, Great, Good and Miss, with accuracy, max combo and average timing error shown at the end.
+- **Holds**: the start and the release are judged separately, and you can let go a little early.
+- **Settings**: scroll speed, timing window, judgment line height, volume and 3D lanes.
+- **Latency calibration**: tap along to a beat to measure the delay of your speakers or headphones.
+- **Autoplay**: watch the beatmap being played before you try it.
+- **Other beatmaps**: you can also play osu!mania 4K `.osz` files that were not made by this project.
+
+The phone app is also tuned for touch:
+
+- Sliding a finger across a note counts as a hit, so you do not have to tap every one.
+- When you press the gap between two lanes, the app works out which note you meant.
+
+No songs are included. The interface is available in Traditional Chinese, Japanese and English.
+
+<br clear="right">
+
+---
+
 ## 🚀 Download and Use
 
 Files are on the [Releases](../../releases) page. Pick the one for your device:
@@ -172,32 +206,18 @@ The desktop app needs 64-bit Windows 10 or 11 and at least 8 GB of memory. You d
 <img src="docs/images/desktop-preview.png" width="720" alt="Preview of a finished beatmap">
 </div>
 
-Generation times for reference:
-
-| Device | Song length | Two difficulties |
-|---|---|---|
-| RTX 4080 SUPER | 5 min | about 30 s |
-| CPU only (desktop PC) | 2 min 24 s | about 1.5 min |
-
 > [!NOTE]
 > The program has no digital signature, so Windows may show "Windows protected your PC". After checking that the file came from this page, choose "More info" → "Run anyway". If Smart App Control is turned on, Windows blocks the program completely, and you will need to use another PC.
 
 ### Phone: play beatmaps
 
-<img src="docs/images/phone-play.png" width="240" align="right" alt="Playing on a phone">
-
 1. Open the APK on your phone and install it. Android asks whether to allow apps from unknown sources.
 2. Send the `.osz` file generated on your PC to the phone.
 3. Open the app, choose "Import .osz", and start playing.
 
-- Four vertical lanes with multi-touch.
-- Sliding a finger across a note counts as a hit. When you press the gap between two lanes, the app works out which note you meant.
-- Scroll speed, judgment range and latency are adjustable, and there is an autoplay mode.
-- You can also import other osu!mania 4K `.osz` files.
+### Import into osu!
 
-The app does not include any songs. Both the desktop and phone apps are available in Traditional Chinese, Japanese and English.
-
-<br clear="right">
+On a PC with osu! installed, open the `.osz` file and osu! imports it automatically. The beatmap appears in song select under the osu!mania mode, and you can keep editing it in the osu! editor.
 
 ---
 
@@ -320,9 +340,25 @@ osu-mania-beatmap-diffusion-generator/
 ## 📊 Dataset and Training
 
 - From 1235 osu!mania beatmap files, 964 4K beatmaps were used, covering 795 audio files. Of these, 127 actually change tempo.
+- All beatmaps are rated between 1.7★ and 2.5★, and the songs are 80 to 300 seconds long.
 - The split is by song: 914 beatmaps for training and 50 for validation, so different beatmaps of one song never appear on both sides.
-- Data augmentation mirrors left and right. Each training clip is 32 beats long.
 - Training ran for 40000 steps. The weights come from step 22000, which had the lowest validation loss.
+
+Main training and inference settings:
+
+| Item | Setting |
+|---|---|
+| U-Net channels | 96 / 128 / 192 / 256 |
+| Condition sizes | audio 192, embedding 384, 32 dimensions per attention head |
+| Batch | 32 clips of 32 beats (384 rows) each |
+| Optimizer | AdamW, learning rate 2e-4, weight decay 0.02, betas (0.9, 0.99) |
+| Learning-rate schedule | linear warmup for 1000 steps, then cosine decay to 2% |
+| Stability | gradient clipping 1.0, EMA 0.9995, dropout 0.1, bf16 mixed precision |
+| Diffusion | v-prediction, cosine schedule, self-conditioning (50%) |
+| Condition dropout | audio 10%, density and long-note ratio about 20% (for classifier-free guidance), beat-in-bar 15% |
+| Augmentation | left-right mirroring 50%, timing jitter (4 ms standard deviation) |
+| Inference | 50 steps (16 on CPU), guidance 1.5, 384-row window advancing 192 rows at a time |
+| Training speed | about 5.4 steps/s on an RTX 4080 SUPER, about 4.9 GB of VRAM, about 2 hours for 40000 steps |
 
 The beatmaps and songs belong to their creators, so the repository does not include the dataset or any audio.
 
@@ -332,7 +368,7 @@ The beatmaps and songs belong to their creators, so the repository does not incl
 
 - **Beat detection with tempo changes**: the result was usable as is for about 70% of 109 songs with tempo changes, and for 97% of 80 songs with a fixed BPM. Piano and classical pieces with free tempo fail more often. You can fix the beat by hand under "Beat correction".
 - **Difficulty range**: note density works between about 4.5 and 7 notes per second. The training data has almost no easier beatmaps, so the model cannot make beginner difficulties.
-- **Graphics cards**: tested only on an RTX 4080 SUPER. Without a suitable card, the app switches to the CPU automatically.
+- **Graphics cards**: tested on an RTX 4080 SUPER and an RTX 4070 Ti SUPER. Without a suitable card, the app switches to the CPU automatically.
 - **Platforms**: the desktop app runs only on Windows. The phone app is for playing, and generation happens on a PC.
 - **Non-commercial use**: generating beatmaps needs MERT and this project's model weights. Both are licensed under CC BY-NC 4.0, so generation is for non-commercial use only. See "License" below.
 

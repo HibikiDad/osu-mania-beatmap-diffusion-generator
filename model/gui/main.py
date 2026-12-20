@@ -20,7 +20,7 @@ MODEL = os.path.dirname(HERE)
 sys.path[:0] = [MODEL]
 
 PORTS = (47615, 47616, 47617, 0)   # 盡量固定，介面的設定是依網址儲存的
-TITLE = "AI 譜面"
+TITLE = "OSU-Mania-PLAYER"
 WORK_PREFIX = "ai-mania-"
 
 

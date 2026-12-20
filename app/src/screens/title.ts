@@ -51,7 +51,7 @@ export function showTitle({ subtitle, choices, showHome, wide, onLanguage, onLea
     floor(), deco('pad2', gamepad()), deco('pad1', gamepad()), deco('left', octopus()), deco('right', cyclops()),
     h('div', { className: 'scan' }),
     wide?.top,
-    h('h1', { className: 'logo glitch' }, 'OSU MANIA', h('small', { textContent: subtitle })),
+    h('h1', { className: 'logo glitch' }, 'OSU! MANIA', h('small', { textContent: subtitle })),
     h('nav', { className: 'menu', ariaLabel: t.title.menu }, ...choices),
     wide?.bottom,
     h('div', { className: 'languages', role: 'group', ariaLabel: t.title.language }, ...languages)), () => {

@@ -17,8 +17,9 @@ from chart import HOLD, KEYS, build_grid, parse_osu, to_matrix
 from features import FeatureExtractor, load_audio
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# 資料集在舊專案裡，不在這個版本庫。放在別處時用環境變數 AI_MANIA_OLD_PROJECT 指定舊專案的資料夾
-DATASET = os.path.join(os.environ.get("AI_MANIA_OLD_PROJECT") or os.path.join(ROOT, "MIR_previous work"), "Dataset")
+# 一首歌一個資料夾：Dataset/Raw_Beatmaps_Dataset/歌曲/*.osu。放在別處時用環境變數 AI_MANIA_DATASET 指定 Dataset 資料夾
+DATASET = os.environ.get("AI_MANIA_DATASET") or os.path.join(ROOT, "Dataset")
+BEATMAPS = os.path.join(DATASET, "Raw_Beatmaps_Dataset")
 CACHE = os.path.join(ROOT, "model", "cache")
 VAL_RATIO = 0.05
 MAX_OFF_GRID = 0.10   # 超過 10% 的音符對不上 1/12 拍就不用
@@ -43,8 +44,12 @@ def audio_id(path):
 
 
 def collect():
+    paths = sorted(glob.glob(os.path.join(glob.escape(BEATMAPS), "*", "*.osu")))
+    if not paths:
+        raise SystemExit(f"找不到譜面：{BEATMAPS}\n"
+                         "請把 .osz 解壓縮，一首歌一個資料夾放在這裡，.osu 要直接在歌曲資料夾內。")
     charts, skipped = [], {}
-    for path in tqdm(sorted(glob.glob(os.path.join(DATASET, "Raw_Beatmaps_Dataset", "*", "*.osu"))), desc="解析譜面"):
+    for path in tqdm(paths, desc="解析譜面"):
         c = parse_osu(path)
         reason = None
         if c.mode != 3 or c.keys != KEYS:
@@ -73,9 +78,18 @@ def collect():
     return charts
 
 
+def check_split(charts):
+    """訓練與驗證都要有譜面。分法由歌名決定，歌曲太少時可能全部落在同一邊。"""
+    train, val = (sum(c["split"] == s for c in charts) for s in ("train", "val"))
+    if not train or not val:
+        raise SystemExit(f"可用的譜面不夠：訓練 {train} 張、驗證 {val} 張，兩邊都至少要有 1 張。\n"
+                         "約 5% 的歌曲會自動分到驗證，請多放一些歌曲（建議 100 首以上）。")
+
+
 def main():
-    os.makedirs(os.path.join(CACHE, "audio"), exist_ok=True)
     charts = collect()
+    check_split(charts)
+    os.makedirs(os.path.join(CACHE, "audio"), exist_ok=True)
     audios = {c["audio"]: c["audio_path"] for c in charts}
     train_audios = sorted({c["audio"] for c in charts if c["split"] == "train"})
 

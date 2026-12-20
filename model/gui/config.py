@@ -7,7 +7,7 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 
 
 def data_folder():
-    path = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "AI-Mania")
+    path = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "OSU-Mania-PLAYER")
     os.makedirs(path, exist_ok=True)
     return path
 

@@ -1,5 +1,5 @@
-AI-Mania：輸入歌曲，用生成式 AI 製作 osu!mania 4K 譜面
-=====================================================
+OSU-Mania-PLAYER：輸入歌曲，用生成式 AI 製作 osu!mania 4K 譜面
+=============================================================
 
 需要的電腦
 [CPU]  Windows 10 或 11（64 位元），記憶體 8 GB 以上，硬碟空間 3 GB。
@@ -11,10 +11,14 @@ AI-Mania：輸入歌曲，用生成式 AI 製作 osu!mania 4K 譜面
 
 
 開始使用
-  1. 把壓縮檔「全部解壓縮」，不要直接在壓縮檔裡開啟。
+[CPU]  1. 把壓縮檔「全部解壓縮」，不要直接在壓縮檔裡開啟。
+[NVIDIA]  1. 這個版本有兩個壓縮檔：OSU-Mania-PLAYER-NVIDIA-1.zip 與 OSU-Mania-PLAYER-NVIDIA-2.zip。
+[NVIDIA]     對兩個都按右鍵 →「解壓縮全部」，並填入「同一個位置」，例如都填 D:\OSU-Mania-PLAYER。
+[NVIDIA]     Windows 預設會各自開一個資料夾，所以位置一定要自己改成相同的。
+[NVIDIA]     完成後兩個會合併成同一個 OSU-Mania-PLAYER-NVIDIA 資料夾。
      請放在可以寫入的位置，例如桌面或文件，不要放在 Program Files。
      出現「路徑太長」時，改解壓縮到較短的位置，例如 D:\。
-  2. 雙擊 AI-Mania.exe。第一次開啟比較慢，請稍等。
+  2. 雙擊 OSU-Mania-PLAYER.exe。第一次開啟比較慢，請稍等。
   3. 選「生成譜面」，把歌曲拖進視窗，確認節拍後按「生成譜面」。
      可用的格式有 mp3、m4a、ogg、wav、flac 等。
   4. 完成後可以直接預覽，或回主畫面選「遊玩」。
@@ -45,13 +49,16 @@ AI-Mania：輸入歌曲，用生成式 AI 製作 osu!mania 4K 譜面
     這是部分 Windows 11 電腦的保護功能，會擋下沒有數位簽章的程式，
     無法只對單一程式放行。請改用另一台電腦。
 
-  雙擊 AI-Mania.exe 沒有反應，或被防毒軟體擋下
+  雙擊 OSU-Mania-PLAYER.exe 沒有反應，或被防毒軟體擋下
     改用「備用啟動.bat」。
 
   沒有出現獨立視窗，而是用瀏覽器開啟
     電腦缺少 Microsoft Edge WebView2，功能相同，可以照常使用。
     用瀏覽器時，關閉分頁約兩分鐘後程式會自動結束。
 
+[NVIDIA]  出現「檔案不完整」
+[NVIDIA]    第 2 個壓縮檔還沒解壓縮，或和第 1 個放在不同位置，請看「開始使用」的第 1 步。
+[NVIDIA]
 [NVIDIA]  有 NVIDIA 顯示卡，主畫面下方卻顯示改用 CPU
 [NVIDIA]    顯示驅動程式太舊時，請到 NVIDIA 官方網站或 NVIDIA App 更新後重新開啟。
 [NVIDIA]    GTX 10 系列以前的顯示卡不支援，會用處理器計算。
@@ -63,12 +70,12 @@ AI-Mania：輸入歌曲，用生成式 AI 製作 osu!mania 4K 譜面
     在「節拍校正」手動修改 BPM 和第一拍的時間，再生成一次。
 
   其他問題
-    訊息紀錄在 %LOCALAPPDATA%\AI-Mania\log.txt（可貼到檔案總管的網址列開啟）。
+    訊息紀錄在 %LOCALAPPDATA%\OSU-Mania-PLAYER\log.txt（可貼到檔案總管的網址列開啟）。
 
 
 移除
   刪除整個資料夾即可（先留下 output_map 裡想保留的譜面）。
-  設定與暫存資料在 %LOCALAPPDATA%\AI-Mania，也可以一起刪除。
+  設定與暫存資料在 %LOCALAPPDATA%\OSU-Mania-PLAYER，也可以一起刪除。
 
 
 使用限制

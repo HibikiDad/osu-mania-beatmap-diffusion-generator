@@ -1,14 +1,18 @@
-"""製作免安裝版：解壓縮後直接開啟 AI-Mania.exe，不必安裝 Python 或任何工具。
+"""製作免安裝版：解壓縮後直接開啟 OSU-Mania-PLAYER.exe，不必安裝 Python 或任何工具。
 
-python -X utf8 model/build_portable.py cpu             # → dist/AI-Mania-CPU.zip
-python -X utf8 model/build_portable.py nvidia          # → dist/AI-Mania-NVIDIA.zip
+python -X utf8 model/build_portable.py cpu             # → dist/OSU-Mania-PLAYER-CPU.zip
+python -X utf8 model/build_portable.py nvidia          # → dist/OSU-Mania-PLAYER-NVIDIA-1.zip 與 -2.zip
 python -X utf8 model/build_portable.py cpu --no-zip    # 只產生資料夾
+python -X utf8 model/build_portable.py cpu --zip-only  # 沿用現有的資料夾，只重新壓縮
 
 用 MIR_Final_Project 環境執行（Python 版本要和免安裝版相同，pip 才會選對套件）。
 下載的檔案留在 dist/cache/，重做時不必再下載。
 
-AI-Mania-CPU/ 或 AI-Mania-NVIDIA/
-  AI-Mania.exe、備用啟動.bat、使用說明.txt、授權說明.txt
+GitHub Releases 的單一檔案必須小於 2 GiB，所以 NVIDIA 版把 torch 放進第 2 個壓縮檔。
+兩個都是獨立的 zip，解壓縮到同一個位置就會合併成完整的資料夾。
+
+OSU-Mania-PLAYER-CPU/ 或 OSU-Mania-PLAYER-NVIDIA/
+  OSU-Mania-PLAYER.exe、備用啟動.bat、使用說明.txt、授權說明.txt
   output_map/          生成的 .osz
   program/
     start.py           進入點，設定路徑後執行 model/gui/main.py
@@ -42,6 +46,9 @@ FFMPEG_ZIP = ("https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild
               "ffmpeg-n7.1.5-12-g1fdbca85aa-win64-lgpl-shared-7.1.zip",
               "0f376f96fb38554ccefb1b2ae9c7c6a7b351f0e60a372b38262c320e8392c5d0")
 
+# GitHub Releases 的單一檔案必須小於 2 GiB
+MAX_ZIP = 2 ** 31
+
 CODE = ["beats.py", "chart.py", "diffusion.py", "features.py", "generate.py", "make_osz.py", "unet.py", "mel_filter.npy"]
 MERT_FILES = ["config.json", "configuration_MERT.py", "modeling_MERT.py", "preprocessor_config.json", "pytorch_model.bin"]
 # 執行時用不到的檔案：C++ 標頭與連結檔、命令列工具、測試
@@ -69,7 +76,7 @@ def download(url, sha256):
 def set_edition(name):
     global EDITION, ROOT, PROGRAM, PYTHON, PACKAGES
     EDITION = name
-    ROOT = os.path.join(DIST, f"AI-Mania-{name.upper()}")
+    ROOT = os.path.join(DIST, f"OSU-Mania-PLAYER-{name.upper()}")
     PROGRAM = os.path.join(ROOT, "program")
     PYTHON = os.path.join(PROGRAM, "python")
     PACKAGES = os.path.join(PYTHON, "Lib", "site-packages")
@@ -168,7 +175,7 @@ def add_launcher():
     packed = io.BytesIO()
     with zipfile.ZipFile(packed, "w") as z:
         z.writestr("__main__.py", script)
-    with open(os.path.join(ROOT, "AI-Mania.exe"), "wb") as f:
+    with open(os.path.join(ROOT, "OSU-Mania-PLAYER.exe"), "wb") as f:
         f.write(launcher + b"#!<launcher_dir>\\program\\python\\pythonw.exe -X utf8\n" + packed.getvalue())
     with open(os.path.join(ROOT, "備用啟動.bat"), "w", encoding="ascii", newline="\r\n") as f:
         f.write('@echo off\nstart "" "%~dp0program\\python\\pythonw.exe" -X utf8 "%~dp0program\\start.py" %*\n')
@@ -186,36 +193,56 @@ def check_and_compile():
                     os.path.join(PYTHON, "Lib"), os.path.join(PROGRAM, "model")], check=True)
 
 
-def pack(target):
-    files = [os.path.join(folder, name) for folder, _, names in os.walk(ROOT) for name in names]
+def write_zip(target, files, folders=()):
     with zipfile.ZipFile(target + ".part", "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        z.mkdir(f"{os.path.basename(ROOT)}/output_map")
+        for folder in folders:
+            z.mkdir(folder)
         for path in files:
             z.write(path, os.path.relpath(path, DIST))
+    size = os.path.getsize(target + ".part")
+    if size >= MAX_ZIP:
+        raise SystemExit(f"{target} 有 {size / 2 ** 30:.2f} GiB，超過 GitHub Releases 的單檔上限 2 GiB，要重新分配內容")
     os.replace(target + ".part", target)
+    print(f"{target}：{size / 1e6:.0f} MB、{len(files)} 個檔案", flush=True)
+
+
+def pack():
+    files = [os.path.join(folder, name) for folder, _, names in os.walk(ROOT) for name in names]
+    output_map = [f"{os.path.basename(ROOT)}/output_map"]
+    if EDITION == "nvidia":   # 缺少第 2 個時由 start.py 提示
+        torch = os.path.join(PACKAGES, "torch") + os.sep
+        write_zip(ROOT + "-1.zip", [p for p in files if not p.startswith(torch)], output_map)
+        write_zip(ROOT + "-2.zip", [p for p in files if p.startswith(torch)])
+    else:
+        write_zip(ROOT + ".zip", files, output_map)
     longest = max(len(os.path.relpath(p, DIST)) for p in files)
     size = sum(os.path.getsize(p) for p in files)
-    print(f"{target}：{os.path.getsize(target) / 1e6:.0f} MB，解壓縮後 {size / 1e6:.0f} MB、{len(files)} 個檔案，"
-          f"最長路徑 {longest} 字")
+    print(f"解壓縮後 {size / 1e6:.0f} MB、{len(files)} 個檔案，最長路徑 {longest} 字")
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("edition", choices=EDITIONS)
-    p.add_argument("--no-zip", action="store_true", help="不壓縮")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--no-zip", action="store_true", help="不壓縮")
+    group.add_argument("--zip-only", action="store_true", help="沿用現有的資料夾，只重新壓縮")
     args = p.parse_args()
     if sys.version_info[:2] != (3, 12):
         raise SystemExit("要用 Python 3.12 執行（MIR_Final_Project 環境）")
     set_edition(args.edition)
+    if glob.glob(os.path.join(glob.escape(ROOT), "output_map", "*")):
+        raise SystemExit(f"{ROOT}\\output_map 裡有譜面，請先移走再重新製作")
+    if args.zip_only:
+        if not os.path.exists(ROOT):
+            raise SystemExit(f"找不到 {ROOT}")
+        return pack()
     if os.path.exists(ROOT):
-        if glob.glob(os.path.join(glob.escape(ROOT), "output_map", "*")):
-            raise SystemExit(f"{ROOT}\\output_map 裡有譜面，請先移走再重新製作")
         shutil.rmtree(ROOT)
     for step in (add_python, add_ffmpeg, add_models, add_code, add_launcher, check_and_compile):
         print(f"== {step.__name__}", flush=True)
         step()
     if not args.no_zip:
-        pack(ROOT + ".zip")
+        pack()
 
 
 if __name__ == "__main__":

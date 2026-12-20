@@ -9,7 +9,8 @@
     "build:desktop": "tsc --noEmit && vite build --config vite.desktop.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "apk": "node scripts/build-apk.mjs"
+    "apk": "node scripts/build-apk.mjs",
+    "apk:public": "node scripts/build-apk.mjs --public"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",

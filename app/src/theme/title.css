@@ -46,7 +46,7 @@
 .home:not(.wide) .menu button::before { left: -34px; }
 .home:not(.wide) .languages { inset-inline: 18px; }
 .home:not(.wide) .languages button { flex: 1; min-height: 44px; padding-inline: 4px; }
-.home:not(.wide) .deco.left { width: 19cqw; left: 8cqw; top: 8%; }
+.home:not(.wide) .deco.left { width: 19cqw; left: 8cqw; top: 5%; }
 .home:not(.wide) .deco.right { width: 17cqw; right: 9cqw; top: 11%; }
 .home:not(.wide) .deco.pad1 { width: 58cqw; right: -14cqw; bottom: 8%; }
 .home:not(.wide) .deco.pad2 { width: 42cqw; left: -16cqw; bottom: 6%; }

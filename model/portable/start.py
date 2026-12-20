@@ -7,7 +7,7 @@ import traceback
 
 PROGRAM = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(PROGRAM)
-DATA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "AI-Mania")
+DATA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "OSU-Mania-PLAYER")
 
 
 def unblock():
@@ -36,8 +36,26 @@ def prepare():
         os.environ.pop(name, None)
 
 
-def show_error():
+def message(text):
     import ctypes
+    ctypes.windll.user32.MessageBoxW(None, text, "OSU-Mania-PLAYER", 0x10)
+
+
+def missing_part():
+    """NVIDIA 版分成兩個壓縮檔，只解壓縮第 1 個時沒有 torch。"""
+    return not os.path.exists(os.path.join(PROGRAM, "python", "Lib", "site-packages", "torch", "__init__.py"))
+
+
+MISSING_PART = """檔案不完整。NVIDIA 版有兩個壓縮檔，請把 OSU-Mania-PLAYER-NVIDIA-2.zip 也解壓縮到和第 1 個相同的位置，再重新開啟。
+
+ファイルが不足しています。NVIDIA 版は 2 つの ZIP に分かれています。OSU-Mania-PLAYER-NVIDIA-2.zip も 1 つ目と同じ場所に展開してから、もう一度開いてください。
+
+Some files are missing. The NVIDIA edition comes as two ZIP files. Extract OSU-Mania-PLAYER-NVIDIA-2.zip to the same location as the first one, then open the app again.
+
+{folder}"""
+
+
+def show_error():
     text = traceback.format_exc()
     try:
         os.makedirs(DATA, exist_ok=True)
@@ -45,11 +63,13 @@ def show_error():
             f.write(text)
     except OSError:
         pass
-    ctypes.windll.user32.MessageBoxW(
-        None, f"程式無法啟動。\n\n{text[-800:]}\n\n完整訊息：{os.path.join(DATA, 'error.txt')}", "AI-Mania", 0x10)
+    message(f"程式無法啟動。\n\n{text[-800:]}\n\n完整訊息：{os.path.join(DATA, 'error.txt')}")
 
 
 if __name__ == "__main__":
+    if missing_part():
+        message(MISSING_PART.format(folder=os.path.dirname(ROOT)))
+        sys.exit(1)
     try:
         unblock()
         prepare()

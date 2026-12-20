@@ -1,6 +1,6 @@
 {
   "appId": "com.finalproject.aimania",
-  "appName": "AI 譜面",
+  "appName": "OSU-Mania-PLAYER",
   "webDir": "dist",
   "android": {
     "backgroundColor": "#07060d"

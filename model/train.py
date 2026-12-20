@@ -67,6 +67,9 @@ def main():
     if args.limit:
         index = [c for c in index if c["split"] == "train"][:args.limit] + [c for c in index if c["split"] == "val"][:8]
     data = ChartData(index, args.beats * ROWS_PER_BEAT)
+    for split, name in (("train", "訓練"), ("val", "驗證")):
+        if split not in data.starts:
+            raise SystemExit(f"沒有可用的{name}片段：歌曲太少，或都短於 {args.beats} 拍。請多放一些歌曲，再重新執行 prepare.py。")
     print(f"可用的片段起點：訓練 {len(data.starts['train'])}、驗證 {len(data.starts['val'])}")
     val = data.starts["val"]
     val = val[torch.linspace(0, len(val) - 1, min(256, len(val))).long()]

@@ -160,6 +160,8 @@ def add_code():
             f.write(for_edition(r.read()))
     for path in glob.glob(os.path.join(glob.escape(PROJECT), "app/src/theme/fonts/*.txt")):
         copy(path, os.path.join(PROGRAM, "licenses", os.path.basename(path)))
+    copy(os.path.join(PROJECT, "LICENSE"), os.path.join(PROGRAM, "licenses", "OSU-Mania-PLAYER-LICENSE.txt"))
+    copy(os.path.join(HERE, "runs", "v1", "LICENSE"), os.path.join(PROGRAM, "licenses", "chart-model-LICENSE.txt"))
     copy(os.path.join(PYTHON, "LICENSE.txt"), os.path.join(PROGRAM, "licenses", "Python-LICENSE.txt"))
     os.makedirs(os.path.join(ROOT, "output_map"))
 

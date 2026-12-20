@@ -25,7 +25,9 @@ run('npx cap sync android')
 for (const old of ['outputs/apk', 'intermediates/apk', 'intermediates/incremental/packageDebug']) {
   rmSync(join(app, 'android/app/build', old), { recursive: true, force: true })
 }
-run(process.platform === 'win32' ? '.\\gradlew.bat assembleDebug' : './gradlew assembleDebug', join(app, 'android'))
+// 不留背景程式：它會一直監看專案資料夾，讓資料夾無法改名或搬移
+const gradle = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew'
+run(`${gradle} --no-daemon assembleDebug`, join(app, 'android'))
 
 const output = join(app, 'apk', isPublic ? 'OSU-Mania-PLAYER.apk' : 'OSU-Mania-PLAYER-with-songs.apk')
 mkdirSync(dirname(output), { recursive: true })

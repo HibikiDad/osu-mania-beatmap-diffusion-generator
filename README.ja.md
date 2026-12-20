@@ -207,7 +207,7 @@ PC 版には Windows 10 または 11（64 ビット）と 8 GB 以上のメモ�
 
 ```bash
 git lfs install
-git clone <このリポジトリの URL>
+git clone https://github.com/HibikiDad/osu-mania-beatmap-diffusion-generator.git
 cd osu-mania-beatmap-diffusion-generator
 
 conda create -n MIR_Final_Project python=3.12
@@ -305,7 +305,7 @@ osu-mania-beatmap-diffusion-generator/
 │   ├── generate.py           # 曲全体の生成
 │   ├── make_osz.py           # 曲 → .osz
 │   ├── prepare.py / train.py # 前処理と学習
-│   ├── runs/v1/best.pt       # 学習済みの重み（Git LFS）
+│   ├── runs/v1/best.pt       # 学習済みの重み（Git LFS、CC BY-NC 4.0）
 │   ├── gui/                  # PC 版のサーバーとウィンドウ
 │   ├── portable/             # インストール不要版の起動プログラムと説明書
 │   └── build_portable.py     # インストール不要版の作成
@@ -334,7 +334,7 @@ osu-mania-beatmap-diffusion-generator/
 - **難易度の範囲**：ノーツ密度の指定が効くのは毎秒約 4.5～7 ノーツです。学習データにこれより簡単な譜面がほとんどないため、初心者向けの難易度は生成できません。
 - **グラフィックボード**：実機で確認したのは RTX 4080 SUPER だけです。対応するものがない場合は自動で CPU に切り替わります。
 - **対応環境**：PC 版は Windows のみです。スマートフォン版はプレイ専用で、生成は PC で行います。
-- **非商用利用**：MERT のライセンスが CC BY-NC 4.0 のため、このプロジェクトは非商用目的でのみ利用できます。
+- **非商用利用**：譜面の生成には MERT とこのプロジェクトの学習済みの重みが必要で、どちらも CC BY-NC 4.0 のため、非商用目的でのみ利用できます。詳しくは下の「ライセンス」をご覧ください。
 
 ---
 
@@ -356,3 +356,15 @@ osu-mania-beatmap-diffusion-generator/
 | [FFmpeg](https://ffmpeg.org/) | 音声の読み込みと変換 | LGPL（インストール不要版に同梱のもの） |
 
 [osu!](https://osu.ppy.sh/) とすべての譜面作者に感謝します。このプロジェクトは osu! 公式とは関係ありません。
+
+---
+
+## 📄 ライセンス
+
+| 対象 | ライセンス | 説明 |
+|---|---|---|
+| ソースコード | [MIT](LICENSE) | 自由に利用、改変、再配布できます。著作権表示とライセンス文を残してください |
+| 学習済みの重み `best.pt`（インストール不要版では `chart.pt`） | [CC BY-NC 4.0](model/runs/v1/LICENSE) | 出典の表示が必要で、商用利用はできません |
+| その他のモデル、フォント、プログラム | 上の表にある各ライセンス | |
+
+ソースコード自体は MIT ですが、MERT やこのプロジェクトの重みと組み合わせて使う場合は、非商用目的に限られます。

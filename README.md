@@ -207,7 +207,7 @@ app 本身不含任何歌曲。電腦版與手機版都有繁體中文、日文�
 
 ```bash
 git lfs install
-git clone <這個版本庫的網址>
+git clone https://github.com/HibikiDad/osu-mania-beatmap-diffusion-generator.git
 cd osu-mania-beatmap-diffusion-generator
 
 conda create -n MIR_Final_Project python=3.12
@@ -305,7 +305,7 @@ osu-mania-beatmap-diffusion-generator/
 │   ├── generate.py           # 整首歌生成
 │   ├── make_osz.py           # 歌曲 → .osz
 │   ├── prepare.py / train.py # 前處理與訓練
-│   ├── runs/v1/best.pt       # 訓練好的權重（Git LFS）
+│   ├── runs/v1/best.pt       # 訓練好的權重（Git LFS，CC BY-NC 4.0）
 │   ├── gui/                  # 電腦版的後端與視窗
 │   ├── portable/             # 免安裝版的啟動程式與說明
 │   └── build_portable.py     # 製作免安裝版
@@ -334,7 +334,7 @@ osu-mania-beatmap-diffusion-generator/
 - **難度範圍**：音符密度在每秒約 4.5～7 顆之間有效。訓練資料幾乎沒有更簡單的譜面，所以生成不出適合新手的難度。
 - **顯示卡**：只在 RTX 4080 SUPER 上實際測試過。沒有合適的顯示卡時會自動改用 CPU。
 - **平台**：電腦版只支援 Windows。手機版只負責遊玩，生成要在電腦上進行。
-- **非商業使用**：MERT 的授權是 CC BY-NC 4.0，所以這個專案只能用於非商業用途。
+- **非商業使用**：生成譜面要用到 MERT 與本專案的模型權重，兩者都是 CC BY-NC 4.0，所以只能用於非商業用途。詳見下方的「授權」。
 
 ---
 
@@ -356,3 +356,15 @@ osu-mania-beatmap-diffusion-generator/
 | [FFmpeg](https://ffmpeg.org/) | 讀取與轉換音檔 | LGPL（免安裝版內附的版本） |
 
 感謝 [osu!](https://osu.ppy.sh/) 與所有譜面作者。本專案與 osu! 官方沒有關聯。
+
+---
+
+## 📄 授權
+
+| 範圍 | 授權 | 說明 |
+|---|---|---|
+| 程式碼 | [MIT](LICENSE) | 可以自由使用、修改與散布，要保留作者名稱與授權文字 |
+| 訓練好的模型權重 `best.pt`（免安裝版裡的 `chart.pt`） | [CC BY-NC 4.0](model/runs/v1/LICENSE) | 要標示出處，不可商業使用 |
+| 其他模型、字型與程式 | 依上表各自的授權 | |
+
+程式碼本身是 MIT，但搭配 MERT 或本專案的權重使用時，仍然只能用於非商業用途。

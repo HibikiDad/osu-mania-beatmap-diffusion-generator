@@ -207,7 +207,7 @@ Developed on Windows 11 with Python 3.12, Node.js 24 and an RTX 4080 SUPER. The 
 
 ```bash
 git lfs install
-git clone <URL of this repository>
+git clone https://github.com/HibikiDad/osu-mania-beatmap-diffusion-generator.git
 cd osu-mania-beatmap-diffusion-generator
 
 conda create -n MIR_Final_Project python=3.12
@@ -305,7 +305,7 @@ osu-mania-beatmap-diffusion-generator/
 │   ├── generate.py           # Whole-song generation
 │   ├── make_osz.py           # Song → .osz
 │   ├── prepare.py / train.py # Preprocessing and training
-│   ├── runs/v1/best.pt       # Trained weights (Git LFS)
+│   ├── runs/v1/best.pt       # Trained weights (Git LFS, CC BY-NC 4.0)
 │   ├── gui/                  # Desktop app server and window
 │   ├── portable/             # Launcher and instructions for the portable build
 │   └── build_portable.py     # Makes the portable builds
@@ -334,7 +334,7 @@ The beatmaps and songs belong to their creators, so the repository does not incl
 - **Difficulty range**: note density works between about 4.5 and 7 notes per second. The training data has almost no easier beatmaps, so the model cannot make beginner difficulties.
 - **Graphics cards**: tested only on an RTX 4080 SUPER. Without a suitable card, the app switches to the CPU automatically.
 - **Platforms**: the desktop app runs only on Windows. The phone app is for playing, and generation happens on a PC.
-- **Non-commercial use**: MERT is licensed under CC BY-NC 4.0, so this project may only be used for non-commercial purposes.
+- **Non-commercial use**: generating beatmaps needs MERT and this project's model weights. Both are licensed under CC BY-NC 4.0, so generation is for non-commercial use only. See "License" below.
 
 ---
 
@@ -356,3 +356,15 @@ The beatmaps and songs belong to their creators, so the repository does not incl
 | [FFmpeg](https://ffmpeg.org/) | Reading and converting audio | LGPL (the build included in the portable version) |
 
 Thanks to [osu!](https://osu.ppy.sh/) and every beatmap creator. This project is not affiliated with osu!.
+
+---
+
+## 📄 License
+
+| Covers | License | Notes |
+|---|---|---|
+| Source code | [MIT](LICENSE) | Free to use, modify and share. Keep the copyright notice and license text |
+| Trained model weights `best.pt` (`chart.pt` in the portable version) | [CC BY-NC 4.0](model/runs/v1/LICENSE) | Credit is required, and commercial use is not allowed |
+| Other models, fonts and software | Their own licenses, listed above | |
+
+The source code itself is MIT, but using it with MERT or this project's weights is still limited to non-commercial purposes.

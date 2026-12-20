@@ -1,0 +1,47 @@
+AI-Mania 使用了下列模型、字型與程式
+===================================
+
+本程式是課程專案，只供非商業使用，因為 MERT 的授權不允許商業用途。
+
+
+模型
+  MERT-v1-95M（m-a-p）
+    用途：理解歌曲內容。未修改。
+    授權：CC BY-NC 4.0（標示出處、限非商業使用）
+    https://huggingface.co/m-a-p/MERT-v1-95M
+    https://creativecommons.org/licenses/by-nc/4.0/
+
+  Beat This!（CPJKU；Foscarin、Schlüter、Widmer，ISMIR 2024）
+    用途：偵測節拍。程式與模型皆為 MIT 授權。
+    https://github.com/CPJKU/beat_this
+
+  譜面生成模型（chart.pt）
+    本專案自行訓練。
+
+
+字型
+  俐方體 11 號（Cubic 11）、Press Start 2P
+    授權：SIL Open Font License 1.1，全文在 program\licenses。
+
+
+程式
+  FFmpeg 7.1
+    授權：LGPL，全文在 program\licenses\ffmpeg-LICENSE.txt。
+    以獨立程式的方式執行，可以自行替換 program\ffmpeg 裡的檔案。
+    編譯版本與原始碼：
+    https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-07-31-14-10
+    https://github.com/FFmpeg/FFmpeg/commit/1fdbca85aa
+
+  Python 3.12
+    授權：PSF License，全文在 program\licenses\Python-LICENSE.txt。
+
+  Microsoft Visual C++ 執行階段
+    依 Microsoft 的可轉散發條款附上。
+
+[NVIDIA]  NVIDIA CUDA 與 cuDNN 執行階段
+[NVIDIA]    隨 PyTorch 官方套件附上，依 NVIDIA 的授權條款使用。
+[NVIDIA]    https://docs.nvidia.com/cuda/eula/index.html
+[NVIDIA]
+  PyTorch、Transformers、NumPy、soxr、pywebview 等 Python 套件
+    授權依各套件規定，全文在 program\python\Lib\site-packages 裡
+    各套件的 .dist-info 資料夾。其中 soxr 是 LGPL 2.1 以上。

@@ -1,0 +1,121 @@
+/*
+ * 兩個版本共用的電玩風格。
+ * Press Start 2P 縮成 72.7% 後，字級用 11 的倍數（22、33、44…）時兩套像素字型都會對齊像素。
+ * 歌名與說明文字用系統字型：像素字型缺字多，也比較難讀。
+ */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('./fonts/PressStart2P.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+  size-adjust: 72.7%;
+}
+@font-face {
+  font-family: 'Cubic 11';
+  src: url('./fonts/Cubic_11.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  color-scheme: dark;
+  --text-font: system-ui, 'Noto Sans TC', sans-serif;
+  font-family: var(--text-font);
+  --pixel: 'Press Start 2P', 'Cubic 11', system-ui, sans-serif;
+  --bg: #07060d;
+  --panel: #15122b;
+  --well: #0c0a1a;
+  --control: #2c2358;
+  --line: #4a3b8c;
+  --text: #f5f2ff;
+  --muted: #a9a1d0;
+  --magenta: #f646f0;
+  --violet: #8a56f5;
+  --cyan: #5fe0e0;
+  --orange: #f2563f;
+  --bad: #ff9d9d;
+  --good: #8df5b4;
+}
+/* 繁中字型的句號與逗號會置中，日文要用日文字型 */
+:root:lang(ja) { --text-font: 'Noto Sans JP', 'Yu Gothic', Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-thumb { background: var(--control); border: 3px solid transparent; background-clip: padding-box; }
+
+h1, h2 { font: 400 22px/1.4 var(--pixel); margin: 0; }
+p { margin: 0; line-height: 1.6; }
+.muted { color: var(--muted); font-size: 14px; }
+.bad { color: var(--bad); }
+.good { color: var(--good); }
+.row { display: flex; gap: 12px; align-items: center; }
+
+/* 四個方向各移 3px 的陰影會缺四個角，看起來就是像素圓角 */
+button, .pixel {
+  --edge: var(--line);
+  box-shadow: 0 -3px var(--edge), 0 3px var(--edge), -3px 0 var(--edge), 3px 0 var(--edge);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  margin: 3px;
+  min-height: 46px;
+  padding: 8px 16px;
+  touch-action: manipulation;
+  background: var(--control);
+}
+button:active:not(:disabled) { filter: brightness(1.25); transform: translateY(2px); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+button:disabled { opacity: 0.45; }
+.primary { --edge: #ffa6fb; background: var(--magenta); color: #14061a; font-weight: 700; }
+.secondary { font-weight: 600; }
+.ghost { background: transparent; }
+
+.panel, .card { background: var(--panel); margin: 3px; }
+.notice { --edge: var(--violet); white-space: pre-line; font-size: 14px; background: var(--panel); padding: 12px 14px; margin: 3px; overflow-wrap: anywhere; }
+.notice.bad { --edge: #a33a52; background: #2c1226; color: #ffc4c4; }
+
+/* 標題的色差：左上偏青、右下偏洋紅 */
+.glitch { color: #fff; text-shadow: -0.07em -0.05em var(--cyan), 0.07em 0.05em var(--magenta); }
+.logo { display: flex; flex-direction: column; align-items: center; gap: 0.6em; font: 400 88px/1 var(--pixel); white-space: nowrap; }
+.logo small { font-size: 0.375em; text-shadow: none; color: #fff; }
+
+/* 六角封面：外層是漸層框，內層裁掉一圈 */
+.cover { position: relative; flex: none; width: 96px; aspect-ratio: 1.1547; padding: 0; }
+.cover::before, .cover > .face { content: ''; position: absolute; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.cover::before { inset: 0; background: linear-gradient(100deg, #7c3f98, #8fa2ff); }
+.cover > .face { inset: 4.5%; background: #1b1638 center / cover; display: grid; place-items: center; }
+.cover svg { width: 34%; }
+
+.sprite { display: block; shape-rendering: crispEdges; }
+
+/* 會往前流動的透視地板 */
+.floor { position: absolute; inset: auto 0 0; height: 54%; overflow: hidden; perspective: 260px; perspective-origin: 50% 0; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.floor::before, .floor::after {
+  content: '';
+  position: absolute;
+  inset: -80px -150% -120%;
+  transform-origin: 50% 80px;
+  transform: rotateX(72deg);
+}
+.floor::before {
+  background: linear-gradient(90deg, #ff3fb4 30%, #f07cf5 45%, #a9b7ff 58%, #9ff3ef 70%);
+  --lines: repeating-linear-gradient(90deg, transparent 0 77px, #000 77px 80px);
+  -webkit-mask-image: var(--lines);
+  mask-image: var(--lines);
+}
+.floor::after {
+  background: repeating-linear-gradient(transparent 0 77px, #58cfd2 77px 80px);
+  animation: floor 2.4s linear infinite;
+}
+@keyframes floor { from { transform: rotateX(72deg) translateY(0); } to { transform: rotateX(72deg) translateY(80px); } }
+.scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 3px, #0004 3px 4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,6 @@
+# 所有檔案原樣儲存，不轉換換行字元（專案裡 CRLF 與 LF 並存）
+* -text
+
+# 大型二進位檔交給 Git LFS
+*.pt filter=lfs diff=lfs merge=lfs -text
+

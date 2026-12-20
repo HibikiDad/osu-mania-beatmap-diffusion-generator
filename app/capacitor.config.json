@@ -1,0 +1,14 @@
+{
+  "appId": "com.finalproject.aimania",
+  "appName": "AI 譜面",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#07060d"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

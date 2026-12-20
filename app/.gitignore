@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# 內建歌曲有版權，不放進版本庫
+public/songs/
+apk/
